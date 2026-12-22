@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlowBite — Здоровое питание, тренировки и прогресс</title>
+  <link rel="icon" type="image/png" href="./assets/glowbite-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#385038',
+              dark: '#2B3E2B',
+              light: '#4A634A'
+            },
+            moss: '#506850',
+            sage: {
+              DEFAULT: '#98B090',
+              light: '#B8CBB2',
+              mid: '#D7E3D2',
+              soft: '#ECF2E9',
+              deep: '#6D8865'
+            },
+            berry: {
+              DEFAULT: '#D06870',
+              dark: '#B24F57',
+              light: '#DF878E'
+            },
+            blush: {
+              DEFAULT: '#ECC0C2',
+              mid: '#F5DCE0',
+              soft: '#FCF1F1'
+            },
+            cream: {
+              DEFAULT: '#FFF8EC',
+              card: '#FFFCF6',
+              deep: '#F5ECDA'
+            },
+            sand: '#E4D6BC'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="./data/glowbite-data.js"></script>
+  <script src="./js/glowbite-engine.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --gb-forest: #385038;
+      --gb-moss: #506850;
+      --gb-sage: #98B090;
+      --gb-sage-soft: #ECF2E9;
+      --gb-berry: #D06870;
+      --gb-blush: #ECC0C2;
+      --gb-blush-soft: #FCF1F1;
+      --gb-cream: #FFF8EC;
+      --gb-sand: #E4D6BC;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #FCF7EE;
+      background-image:
+        radial-gradient(at 8% 8%, rgba(236, 192, 194, 0.34) 0px, transparent 48%),
+        radial-gradient(at 92% 12%, rgba(176, 200, 176, 0.36) 0px, transparent 50%),
+        radial-gradient(at 50% 92%, rgba(255, 244, 219, 0.55) 0px, transparent 55%);
+      background-attachment: fixed;
+      color: #385038;
+      min-height: 100vh;
+    }
+
+    .brand-glow {
+      font-family: 'Pacifico', Georgia, cursive;
+      color: #385038;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-bite {
+      font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+      color: #D06870;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .glass-card {
+      background: rgba(255, 252, 246, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(215, 227, 210, 0.85);
+      box-shadow: 0 8px 28px -16px rgba(56, 80, 56, 0.16);
+    }
+
+    .header-glass {
+      background: rgba(255, 252, 246, 0.90);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(236, 192, 194, 0.55);
+      box-shadow: 0 4px 20px -14px rgba(56, 80, 56, 0.14);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #385038 0%, #506850 100%);
+      color: #FFF8EC !important;
+      font-weight: 600;
+      box-shadow: 0 4px 12px -2px rgba(56, 80, 56, 0.28);
+    }
+
+    .cat-active {
+      background-color: #D06870 !important;
+      color: #FFF8EC !important;
+      border-color: #D06870 !important;
+      font-weight: 600;
+      box-shadow: 0 3px 10px -2px rgba(208, 104, 112, 0.35);
+    }
+
+    .chip-active {
+      background-color: #385038 !important;
+      color: #FFF8EC !important;
+      border-color: #385038 !important;
+    }
+
+    .gb-input {
+      background-color: rgba(255, 255, 255, 0.94);
+      border: 1px solid #DCE5D8;
+      color: #385038;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gb-input:focus {
+      outline: none;
+      border-color: #98B090;
+      box-shadow: 0 0 0 3px rgba(152, 176, 144, 0.25);
+    }
+
+    .modal-backdrop {
+      background: rgba(43, 62, 43, 0.38);
+      backdrop-filter: blur(5px);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Аккуратная полоса прокрутки для мобильной навигации */
+    #main-nav::-webkit-scrollbar {
+      height: 0px;
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-forest text-cream px-4 py-2.5 rounded-2xl shadow-xl border border-sage/40 text-sm font-medium transition-all"></div>
+
+  <!-- ШАПКА GLOWBITE -->
+  <header class="sticky top-0 z-30 header-glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" id="brand-home-link" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-cream border border-blush/70 flex items-center justify-center p-1 shadow-sm group-hover:scale-105 transition-transform">
+          <img src="./assets/glowbite-icon.png" alt="GlowBite логотип" class="w-full h-full object-contain" />
+        </div>
+        <div class="leading-none">
+          <div class="text-xl sm:text-2xl flex items-baseline gap-0.5">
+            <span class="brand-glow">Glow</span><span class="brand-bite">Bite</span>
+          </div>
+          <p class="text-[11px] text-moss/80 mt-0.5">Рацион, тренировки и прогресс</p>
+        </div>
+      </a>
+
+      <nav id="main-nav" class="flex items-center gap-1 sm:gap-1.5 bg-sage-soft/90 p-1 rounded-2xl border border-sage-mid overflow-x-auto max-w-full">
+        <button type="button" data-tab="assistant" class="nav-btn tab-active px-3 py-2 rounded-xl text-xs sm:text-sm transition whitespace-nowrap">Мой день</button>
+        <button type="button" data-tab="calendar" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-moss hover:text-forest transition whitespace-nowrap">Календарь</button>
+        <button type="button" data-tab="goal" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-moss hover:text-forest transition whitespace-nowrap">Моя цель</button>
+        <button type="button" data-tab="recipes" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-moss hover:text-forest transition whitespace-nowrap">Рецепты</button>
+        <button type="button" data-tab="diary" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-moss hover:text-forest transition whitespace-nowrap">КБЖУ</button>
+        <button type="button" data-tab="articles" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-moss hover:text-forest transition whitespace-nowrap">Лайфхаки</button>
+        <button type="button" data-tab="norm" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm text-moss hover:text-forest transition whitespace-nowrap">Норма</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- РАЗДЕЛ 1: МОЙ ДЕНЬ -->
+    <section id="section-assistant" class="space-y-6">
+      <div class="glass-card p-6 rounded-3xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-blush-soft text-berry-dark border border-blush/70 mb-2">
+            <img src="./assets/glowbite-icon.png" alt="" class="w-4 h-4 object-contain" />
+            <span>План на сегодня</span>
+            <span id="today-date-badge" class="text-forest/70"></span>
+          </div>
+          <h1 class="text-2xl font-bold text-forest">Рацион и тренировки дня</h1>
+          <p id="assistant-daily-tip" class="text-sm text-moss/85 mt-1">Отмечайте выполненные приёмы пищи и тренировки — прогресс дня обновляется автоматически.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-template-slim" class="bg-sage-soft hover:bg-sage-mid border border-sage/50 text-forest text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-2xl transition">Шаблон: Похудение</button>
+          <button type="button" id="btn-template-fit" class="bg-cream-deep hover:bg-sand/60 border border-sand text-forest text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-2xl transition">Шаблон: Сила и тонус</button>
+          <button type="button" id="btn-open-add-meal" class="bg-forest hover:bg-forest-dark text-cream text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm transition">+ Приём пищи</button>
+          <button type="button" id="btn-open-add-workout" class="bg-berry hover:bg-berry-dark text-cream text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm transition">+ Тренировка</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card p-5 rounded-3xl">
+          <div class="flex items-center justify-between text-xs text-moss mb-1">
+            <span>Выполнено сегодня</span>
+            <span id="day-progress-text" class="font-bold text-forest">0%</span>
+          </div>
+          <div class="w-full bg-sage-soft h-2.5 rounded-full overflow-hidden mt-2 border border-sage-mid/80">
+            <div id="day-progress-bar" class="bg-gradient-to-r from-sage to-moss h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="day-macros-summary" class="text-[11px] text-moss/80 mt-2.5">Б: 0 г • Ж: 0 г • У: 0 г</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-3xl">
+          <div class="flex items-center justify-between text-xs text-moss mb-1">
+            <span>Калории по плану дня</span>
+            <span class="font-bold text-forest"><span id="schedule-kcal">0</span> / <span id="schedule-target-kcal">2000</span> ккал</span>
+          </div>
+          <div class="w-full bg-blush-soft h-2.5 rounded-full overflow-hidden mt-2 border border-blush/60">
+            <div id="schedule-kcal-bar" class="bg-gradient-to-r from-blush via-berry-light to-berry h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="schedule-kcal-note" class="text-[11px] text-moss/80 mt-2.5">Плановый остаток до нормы</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-3xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-moss">Вода за день</div>
+              <div class="text-xl font-bold text-forest mt-0.5"><span id="water-count">0</span> стак. <span class="text-xs font-normal text-moss/80">(<span id="water-ml">0</span> / <span id="water-target-ml">1860</span> мл)</span></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-water-minus" aria-label="Уменьшить стакан воды" class="w-9 h-9 rounded-2xl bg-blush-soft hover:bg-blush-mid border border-blush/70 text-berry-dark font-bold text-base transition">−</button>
+              <button type="button" id="btn-water-plus" aria-label="Добавить стакан воды" class="w-9 h-9 rounded-2xl bg-sage-soft hover:bg-sage-mid border border-sage/60 text-forest font-bold text-base transition">+</button>
+            </div>
+          </div>
+          <div class="w-full bg-sage-soft h-1.5 rounded-full overflow-hidden">
+            <div id="water-progress-bar" class="bg-sage-deep h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-lg font-bold text-forest">Приёмы пищи сегодня</h2>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="btn-open-shopping-list" class="bg-cream-deep hover:bg-sand/60 border border-sand text-forest text-xs font-semibold px-3 py-1.5 rounded-xl transition">Список покупок</button>
+              <button type="button" id="btn-sync-done-to-diary" class="bg-sage-soft hover:bg-sage-mid border border-sage/60 text-forest text-xs font-semibold px-3 py-1.5 rounded-xl transition">Перенести в КБЖУ</button>
+            </div>
+          </div>
+          <div id="schedule-meals-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl space-y-3">
+          <h2 class="text-lg font-bold text-forest">Тренировки и активность сегодня</h2>
+          <div id="schedule-workouts-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 2: КАЛЕНДАРЬ РАЦИОНА И ТРЕНИРОВОК -->
+    <section id="section-calendar" class="hidden space-y-6">
+      <div class="glass-card p-6 rounded-3xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-forest">Календарь рациона и тренировок</h2>
+          <p class="text-sm text-moss/85 mt-1">Выберите любую дату, чтобы посмотреть или составить меню и план тренировок на этот день</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="date" id="calendar-date-input" class="gb-input rounded-2xl px-3.5 py-2 text-sm font-medium">
+          <button type="button" id="btn-cal-today" class="bg-sage-soft hover:bg-sage-mid border border-sage/60 text-forest text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl transition">Сегодня</button>
+          <button type="button" id="btn-cal-copy-today" class="bg-cream-deep hover:bg-sand/60 border border-sand text-forest text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl transition">Скопировать «Сегодня»</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass-card p-4 rounded-3xl">
+          <div class="text-xs text-moss">Выбранный день</div>
+          <div id="cal-selected-label" class="text-base font-bold text-forest mt-1"></div>
+        </div>
+        <div class="glass-card p-4 rounded-3xl">
+          <div class="text-xs text-moss">Калории рациона в этот день</div>
+          <div class="text-xl font-bold text-sage-deep mt-1"><span id="cal-day-kcal">0</span> ккал</div>
+        </div>
+        <div class="glass-card p-4 rounded-3xl">
+          <div class="text-xs text-moss">Выполнено пунктов дня</div>
+          <div id="cal-day-done" class="text-xl font-bold text-berry-dark mt-1">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-forest">Рацион на выбранный день</h3>
+            <button type="button" id="btn-cal-add-meal" class="bg-forest hover:bg-forest-dark text-cream text-xs font-semibold px-3 py-1.5 rounded-xl transition">+ Приём пищи</button>
+          </div>
+          <div id="cal-meals-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-forest">Тренировки на выбранный день</h3>
+            <button type="button" id="btn-cal-add-workout" class="bg-berry hover:bg-berry-dark text-cream text-xs font-semibold px-3 py-1.5 rounded-xl transition">+ Тренировка</button>
+          </div>
+          <div id="cal-workouts-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 3: МОЯ ЦЕЛЬ И ПРОГРЕСС -->
+    <section id="section-goal" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card p-6 rounded-3xl space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-forest">Моя цель</h2>
+            <p class="text-xs text-moss/85 mt-0.5">Настройте целевой вес, темп похудения и интенсивность тренировок</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-moss mb-1">Стартовый вес (кг)</label>
+              <input type="number" step="0.1" id="goal-start-weight" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-moss mb-1">Цель по весу (кг)</label>
+              <input type="number" step="0.1" id="goal-target-weight" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Комфортный темп</label>
+            <select id="goal-pace" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+              <option value="0.3">Мягкий (~0.3 кг / неделю)</option>
+              <option value="0.5">Сбалансированный (~0.5 кг / неделю)</option>
+              <option value="0.8">Активный (~0.8 кг / неделю)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Интенсивность тренировок</label>
+            <select id="goal-intensity" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+              <option value="Низкая (прогулки и лёгкая зарядка 2–3 раза в неделю)">Низкая — прогулки и зарядка 2–3 раза/нед</option>
+              <option value="Средняя (тренировки 3 раза в неделю по 30–40 мин + шаги)">Средняя — тренировки 3 раза/нед по 30–40 мин</option>
+              <option value="Высокая (интенсивные тренировки 4–5 раз в неделю)">Высокая — интенсивные нагрузки 4–5 раз/нед</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Личный фокус / заметка</label>
+            <input type="text" id="goal-note" placeholder="Например: больше белка и 9 000 шагов" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+          </div>
+
+          <button type="button" id="btn-save-goal" class="w-full bg-gradient-to-r from-forest to-moss hover:from-forest-dark hover:to-forest text-cream font-semibold py-2.5 rounded-2xl text-sm shadow-sm transition">
+            Сохранить цель
+          </button>
+        </div>
+
+        <div class="lg:col-span-2 space-y-5">
+          <div class="glass-card p-6 rounded-3xl space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-lg font-bold text-forest">Прогресс достижения цели</h3>
+              <span id="goal-progress-pct" class="text-sm font-bold px-3 py-1 rounded-full bg-sage-soft text-forest border border-sage/60">0%</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-cream-deep/85 border border-sand p-3.5 rounded-2xl">
+                <div class="text-xs text-moss">Старт</div>
+                <div id="stat-start-w" class="text-lg font-bold text-forest mt-0.5">65 кг</div>
+              </div>
+              <div class="bg-blush-soft border border-blush/80 p-3.5 rounded-2xl">
+                <div class="text-xs text-berry-dark">Текущий вес</div>
+                <div id="stat-current-w" class="text-lg font-bold text-berry-dark mt-0.5">65 кг</div>
+              </div>
+              <div class="bg-sage-soft border border-sage/70 p-3.5 rounded-2xl">
+                <div class="text-xs text-moss">Цель</div>
+                <div id="stat-target-w" class="text-lg font-bold text-forest mt-0.5">59 кг</div>
+              </div>
+            </div>
+
+            <div class="w-full bg-sage-soft h-3 rounded-full overflow-hidden border border-sage-mid">
+              <div id="goal-progress-bar" class="bg-gradient-to-r from-sage via-sage-deep to-moss h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <p id="goal-remaining-text" class="text-xs text-moss"></p>
+            <div id="goal-weight-chart" class="bg-cream/80 border border-sage-mid rounded-2xl p-3.5"></div>
+            <p id="goal-summary-text" class="text-xs font-medium text-forest bg-blush-soft/75 p-3 rounded-2xl border border-blush/60"></p>
+          </div>
+
+          <div class="glass-card p-6 rounded-3xl space-y-4">
+            <h3 class="text-lg font-bold text-forest">Отметить текущий результат</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="date" id="log-date" class="gb-input rounded-2xl px-3 py-2 text-sm">
+              <input type="number" step="0.1" id="log-weight" placeholder="Вес сегодня (кг)" class="gb-input rounded-2xl px-3 py-2 text-sm">
+              <input type="text" id="log-note" placeholder="Комментарий (самочувствие, тренировка)" class="gb-input rounded-2xl px-3 py-2 text-sm">
+            </div>
+            <button type="button" id="btn-add-progress-log" class="bg-berry hover:bg-berry-dark text-cream font-semibold px-5 py-2.5 rounded-2xl text-sm shadow-sm transition">
+              + Записать прогресс
+            </button>
+
+            <div id="progress-logs-list" class="divide-y divide-sage-mid/80 pt-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 4: РЕЦЕПТЫ -->
+    <section id="section-recipes" class="hidden space-y-6">
+      <div class="glass-card p-6 rounded-3xl space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-forest">Каталог блюд и рецептов</h2>
+            <p class="text-sm text-moss/85 mt-0.5">20 сбалансированных рецептов с фото и КБЖУ, плюс возможность добавить своё блюдо</p>
+          </div>
+          <button type="button" id="btn-open-create-recipe" class="bg-gradient-to-r from-forest to-moss hover:from-forest-dark hover:to-forest text-cream font-semibold px-4 py-2.5 rounded-2xl text-sm shadow-sm transition whitespace-nowrap">
+            + Добавить своё блюдо
+          </button>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-3">
+          <input type="text" id="recipe-search" placeholder="Поиск по названию или ингредиентам..." class="flex-1 gb-input rounded-2xl px-4 py-2 text-sm">
+          <select id="budget-filter" class="gb-input rounded-2xl px-3.5 py-2 text-sm">
+            <option value="all">Все бюджеты</option>
+            <option value="budget">Базовый бюджет</option>
+            <option value="medium">Средний бюджет</option>
+            <option value="premium">Особый бюджет</option>
+          </select>
+          <select id="recipe-sort" class="gb-input rounded-2xl px-3.5 py-2 text-sm">
+            <option value="default">По умолчанию</option>
+            <option value="time-asc">Сначала быстрее</option>
+            <option value="kcal-asc">Меньше калорий</option>
+            <option value="protein-desc">Больше белка</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="category-filters" class="flex flex-wrap gap-2">
+            <button type="button" data-cat="all" class="cat-btn cat-active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border border-sage-mid bg-white/80 transition">Все</button>
+            <button type="button" data-cat="Завтрак" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border border-sage-mid bg-white/80 text-forest hover:bg-blush-soft transition">Завтрак</button>
+            <button type="button" data-cat="Обед" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border border-sage-mid bg-white/80 text-forest hover:bg-blush-soft transition">Обед</button>
+            <button type="button" data-cat="Ужин" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border border-sage-mid bg-white/80 text-forest hover:bg-blush-soft transition">Ужин</button>
+            <button type="button" data-cat="Перекус" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border border-sage-mid bg-white/80 text-forest hover:bg-blush-soft transition">Перекус</button>
+            <button type="button" data-cat="custom" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border border-sage-mid bg-white/80 text-forest hover:bg-blush-soft transition">Мои блюда</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="chip-quick" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-sage/60 bg-sage-soft text-forest hover:bg-sage-mid transition">≤ 15 мин</button>
+            <button type="button" id="chip-light" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-blush/80 bg-blush-soft text-berry-dark hover:bg-blush-mid transition">До 300 ккал</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="recipes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- РАЗДЕЛ 5: КАЛЬКУЛЯТОР КБЖУ -->
+    <section id="section-diary" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card p-6 rounded-3xl space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-forest">Добавить продукт из базы</h3>
+            <div class="mt-3 space-y-2.5">
+              <select id="food-select" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></select>
+              <div class="flex gap-2">
+                <input type="number" id="food-weight" value="100" min="1" class="w-1/3 gb-input rounded-2xl px-3 py-2 text-sm">
+                <button type="button" id="btn-add-product-diary" class="w-2/3 bg-forest hover:bg-forest-dark text-cream text-sm font-semibold py-2 rounded-2xl transition">Добавить в список</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-sage-mid pt-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-forest">Свой продукт (на 100 г)</h3>
+            <input type="text" id="custom-food-name" placeholder="Название продукта" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+            <div class="grid grid-cols-4 gap-1.5">
+              <input type="number" id="custom-food-kcal" placeholder="Ккал" class="gb-input rounded-xl px-2 py-1.5 text-xs">
+              <input type="number" id="custom-food-p" placeholder="Б" class="gb-input rounded-xl px-2 py-1.5 text-xs">
+              <input type="number" id="custom-food-f" placeholder="Ж" class="gb-input rounded-xl px-2 py-1.5 text-xs">
+              <input type="number" id="custom-food-c" placeholder="У" class="gb-input rounded-xl px-2 py-1.5 text-xs">
+            </div>
+            <div class="flex gap-2">
+              <input type="number" id="custom-food-grams" value="100" class="w-1/3 gb-input rounded-2xl px-3 py-2 text-sm">
+              <button type="button" id="btn-add-custom-food" class="w-2/3 bg-berry hover:bg-berry-dark text-cream text-sm font-semibold py-2 rounded-2xl transition">Добавить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-5">
+          <div class="glass-card p-6 rounded-3xl">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-forest">Итоговый расчёт КБЖУ</h3>
+                <p class="text-xs text-moss/85">Сравнение с вашей дневной нормой</p>
+              </div>
+              <button type="button" id="btn-clear-diary" class="text-xs text-berry-dark hover:underline font-medium">Очистить список</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
+              <div class="bg-sage-soft p-3.5 rounded-2xl border border-sage/60">
+                <div class="text-xs text-moss font-medium">Калории</div>
+                <div class="text-xl font-bold text-forest mt-0.5"><span id="total-kcal">0</span> <span class="text-xs font-normal text-moss/80">/ <span id="target-kcal">2000</span></span></div>
+                <div class="w-full bg-white/80 h-1.5 rounded-full overflow-hidden mt-2"><div id="bar-kcal" class="bg-forest h-full transition-all duration-300" style="width:0%"></div></div>
+              </div>
+              <div class="bg-cream-deep/85 p-3.5 rounded-2xl border border-sand">
+                <div class="text-xs text-moss font-medium">Белки (г)</div>
+                <div class="text-xl font-bold text-forest mt-0.5"><span id="total-p">0</span> <span class="text-xs font-normal text-moss/80">/ <span id="target-p">130</span></span></div>
+                <div class="w-full bg-white/80 h-1.5 rounded-full overflow-hidden mt-2"><div id="bar-p" class="bg-sage-deep h-full transition-all duration-300" style="width:0%"></div></div>
+              </div>
+              <div class="bg-blush-soft/75 p-3.5 rounded-2xl border border-blush/65">
+                <div class="text-xs text-berry-dark font-medium">Жиры (г)</div>
+                <div class="text-xl font-bold text-forest mt-0.5"><span id="total-f">0</span> <span class="text-xs font-normal text-moss/80">/ <span id="target-f">65</span></span></div>
+                <div class="w-full bg-white/80 h-1.5 rounded-full overflow-hidden mt-2"><div id="bar-f" class="bg-berry-light h-full transition-all duration-300" style="width:0%"></div></div>
+              </div>
+              <div class="bg-blush-soft p-3.5 rounded-2xl border border-blush/80">
+                <div class="text-xs text-berry-dark font-medium">Углеводы (г)</div>
+                <div class="text-xl font-bold text-forest mt-0.5"><span id="total-c">0</span> <span class="text-xs font-normal text-moss/80">/ <span id="target-c">220</span></span></div>
+                <div class="w-full bg-white/80 h-1.5 rounded-full overflow-hidden mt-2"><div id="bar-c" class="bg-berry h-full transition-all duration-300" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <div class="w-full bg-sage-soft h-3 rounded-full overflow-hidden border border-sage-mid">
+              <div id="kcal-progress" class="bg-gradient-to-r from-sage to-moss h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-3xl">
+            <h4 class="font-bold text-forest mb-3">Состав тарелки / рациона</h4>
+            <div id="diary-list" class="divide-y divide-sage-mid/80"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 6: ЛАЙФХАКИ И ЗАМЕТКИ -->
+    <section id="section-articles" class="hidden space-y-6">
+      <div class="glass-card p-6 rounded-3xl">
+        <h2 class="text-2xl font-bold text-forest">Лайфхаки и полезные заметки о питании</h2>
+        <p class="text-sm text-moss/85 mt-1">Практические приёмы для комфортного снижения веса и поддержания формы без жёстких запретов</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-sage-soft/90 border border-sage/60 p-5 rounded-3xl space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-moss">Лайфхак №1</div>
+          <h3 class="font-bold text-forest">Мягкий дефицит 15%</h3>
+          <p class="text-xs text-forest/80 leading-relaxed">Резкое урезание калорий быстро вызывает сильный голод и усталость. Комфортный темп снижения веса — около 0.5–0.8 кг в неделю.</p>
+        </div>
+        <div class="bg-cream-deep/85 border border-sand p-5 rounded-3xl space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-moss">Лайфхак №2</div>
+          <h3 class="font-bold text-forest">Белок в каждом приёме</h3>
+          <p class="text-xs text-forest/80 leading-relaxed">Добавляйте источник белка к каждому приёму пищи: он дольше удерживает сытость и помогает сохранять мышечную массу.</p>
+        </div>
+        <div class="bg-blush-soft/90 border border-blush/75 p-5 rounded-3xl space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-berry-dark">Лайфхак №3</div>
+          <h3 class="font-bold text-forest">Бытовая активность</h3>
+          <p class="text-xs text-forest/80 leading-relaxed">8 000–10 000 шагов в течение дня, прогулки пешком и отказ от лифта незаметно увеличивают дневной расход энергии.</p>
+        </div>
+        <div class="bg-sage-soft/75 border border-blush/65 p-5 rounded-3xl space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wide text-berry-dark">Лайфхак №4</div>
+          <h3 class="font-bold text-forest">Сон 7–8 часов</h3>
+          <p class="text-xs text-forest/80 leading-relaxed">Недосып усиливает тягу к быстрым углеводам и сладкому, а также мешает нормальному восстановлению после нагрузок.</p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold text-forest">Подробные заметки</h3>
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 7: РАСЧЁТ ДНЕВНОЙ НОРМЫ -->
+    <section id="section-norm" class="hidden max-w-2xl mx-auto">
+      <div class="glass-card p-6 sm:p-8 rounded-3xl space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-forest">Калькулятор дневной нормы КБЖУ</h2>
+          <p class="text-sm text-moss/85 mt-1">Расчёт по формуле Миффлина — Сан Жеора с автоматическим сохранением</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Пол</label>
+            <select id="norm-gender" class="w-full gb-input rounded-2xl px-3 py-2.5 text-sm">
+              <option value="female">Женский</option>
+              <option value="male">Мужской</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Возраст (лет)</label>
+            <input type="number" id="norm-age" value="25" min="14" max="100" class="w-full gb-input rounded-2xl px-3 py-2.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Вес (кг)</label>
+            <input type="number" id="norm-weight" value="62" min="30" max="250" class="w-full gb-input rounded-2xl px-3 py-2.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-moss mb-1">Рост (см)</label>
+            <input type="number" id="norm-height" value="168" min="120" max="230" class="w-full gb-input rounded-2xl px-3 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-moss mb-1">Физическая активность</label>
+          <select id="norm-activity" class="w-full gb-input rounded-2xl px-3 py-2.5 text-sm">
+            <option value="1.2">Минимальная (сидячий образ жизни)</option>
+            <option value="1.375" selected>Лёгкая (тренировки 1–3 раза в неделю)</option>
+            <option value="1.55">Средняя (тренировки 3–5 раз в неделю)</option>
+            <option value="1.725">Высокая (интенсивные тренировки 6–7 раз)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-moss mb-1">Ваша цель</label>
+          <select id="norm-goal" class="w-full gb-input rounded-2xl px-3 py-2.5 text-sm">
+            <option value="lose">Снижение веса (−15% калорий)</option>
+            <option value="maintain" selected>Поддержание текущего веса</option>
+            <option value="gain">Набор мышечной массы (+15% калорий)</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-calc-norm" class="w-full bg-gradient-to-r from-forest to-moss hover:from-forest-dark hover:to-forest text-cream font-semibold py-3 rounded-2xl shadow-sm transition">
+          Рассчитать и применить норму
+        </button>
+
+        <div id="norm-result-box" class="hidden bg-sage-soft border border-sage/70 rounded-2xl p-4 text-sm text-forest"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ПОДВАЛ С ЛОГОТИПОМ И РЕЗЕРВНОЙ КОПИЕЙ -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 mt-12">
+    <div class="glass-card rounded-3xl px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="./assets/glowbite-logo.png" alt="GlowBite" class="h-14 w-auto object-contain" />
+        <div class="text-xs text-moss leading-relaxed">
+          <div class="font-semibold text-forest">Сбалансированное питание и забота о себе</div>
+          <div>Все данные хранятся локально в вашем браузере</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-export-backup" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-soft hover:bg-sage-mid border border-sage/60 text-forest transition">Сохранить копию (JSON)</button>
+        <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blush-soft hover:bg-blush-mid border border-blush/80 text-berry-dark transition cursor-pointer">
+          Загрузить копию
+          <input type="file" id="input-import-backup" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛКА: ДОБАВИТЬ ПРИЁМ ПИЩИ / ТРЕНИРОВКУ -->
+  <div id="add-schedule-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream-card rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl space-y-4 border border-sage-mid">
+      <div class="flex items-center justify-between border-b border-sage-mid pb-3">
+        <div>
+          <h3 id="schedule-modal-title" class="text-lg font-bold text-forest">Добавить приём пищи</h3>
+          <p id="schedule-modal-date-note" class="text-xs text-moss"></p>
+        </div>
+        <button type="button" data-close-modal="add-schedule-modal" class="text-moss/70 hover:text-forest text-2xl leading-none px-2">&times;</button>
+      </div>
+
+      <input type="hidden" id="schedule-item-type" value="meal">
+      <input type="hidden" id="schedule-target-date" value="">
+
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-moss mb-1">Время</label>
+          <input type="time" id="schedule-item-time" value="08:30" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-medium text-moss mb-1">Тип приёма / активности</label>
+          <input type="text" id="schedule-item-label" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+        </div>
+      </div>
+
+      <div id="schedule-recipe-picker-box">
+        <label class="block text-xs font-medium text-moss mb-1">Выбрать из каталога рецептов</label>
+        <select id="schedule-recipe-select" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-moss mb-1">Название блюда или тренировки *</label>
+        <input type="text" id="schedule-item-title" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+      </div>
+
+      <div id="schedule-meal-estimator-box" class="bg-sage-soft/75 border border-sage/60 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="block text-xs font-semibold text-forest">Описание / состав блюда для подсчёта калорий</label>
+          <button type="button" id="btn-estimate-meal-kcal" class="bg-forest hover:bg-forest-dark text-cream text-xs font-semibold px-3 py-1.5 rounded-xl transition">Подсчитать по описанию</button>
+        </div>
+        <textarea id="schedule-meal-desc" rows="2" placeholder="Например: 150 г куриное филе, 80 г гречка, 100 г огурцы, 1 ч.л. масла" class="w-full gb-input rounded-xl px-3 py-2 text-xs"></textarea>
+        <div id="schedule-meal-breakdown" class="hidden text-[11px] text-forest bg-white/90 rounded-xl p-2.5 border border-sage/50 space-y-1"></div>
+      </div>
+
+      <div id="schedule-kcal-box">
+        <label class="block text-xs font-medium text-moss mb-1">Калорийность (ккал)</label>
+        <input type="number" id="schedule-item-kcal" value="350" min="0" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+      </div>
+
+      <div id="schedule-duration-box" class="hidden">
+        <label class="block text-xs font-medium text-moss mb-1">Длительность / Цель</label>
+        <input type="text" id="schedule-item-duration" value="35 мин" class="w-full gb-input rounded-2xl px-3 py-2 text-sm">
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="add-schedule-modal" class="px-4 py-2 rounded-2xl text-sm text-moss hover:bg-blush-soft">Отмена</button>
+        <button type="button" id="btn-save-schedule-item" class="bg-forest hover:bg-forest-dark text-cream px-5 py-2 rounded-2xl text-sm font-semibold">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СПИСОК ПОКУПОК -->
+  <div id="shopping-list-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream-card rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl space-y-4 border border-sage-mid">
+      <div class="flex items-start justify-between gap-3 border-b border-sage-mid pb-3">
+        <div>
+          <h3 class="text-xl font-bold text-forest">Список покупок на сегодня</h3>
+          <p class="text-xs text-moss mt-0.5">Собран автоматически из запланированных приёмов пищи</p>
+        </div>
+        <button type="button" data-close-modal="shopping-list-modal" class="text-moss/70 hover:text-forest text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div id="shopping-list-body" class="space-y-2 text-sm text-forest"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-sage-mid">
+        <button type="button" id="btn-copy-shopping-list" class="bg-sage-soft hover:bg-sage-mid border border-sage/60 text-forest px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold">Скопировать список</button>
+        <button type="button" data-close-modal="shopping-list-modal" class="bg-forest hover:bg-forest-dark text-cream px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ПРОСМОТР РЕЦЕПТА -->
+  <div id="view-recipe-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream-card rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5 border border-sage-mid">
+      <div class="flex items-start justify-between gap-4 border-b border-sage-mid pb-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="modal-recipe-cat" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-soft text-forest border border-sage/60"></span>
+            <span id="modal-recipe-tier" class="text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+          </div>
+          <h3 id="modal-recipe-title" class="text-xl font-bold text-forest mt-2"></h3>
+        </div>
+        <button type="button" data-close-modal="view-recipe-modal" class="text-moss/70 hover:text-forest text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div id="modal-recipe-img-wrap" class="hidden rounded-2xl overflow-hidden border border-sage-mid bg-cream-deep"><img id="modal-recipe-img" src="" alt="" class="w-full h-56 object-cover"></div>
+      <div class="grid grid-cols-4 gap-2 bg-cream-deep/80 p-3 rounded-2xl text-center border border-sand">
+        <div><div class="text-xs text-moss">Ккал</div><div id="modal-recipe-kcal" class="font-bold text-forest"></div></div>
+        <div><div class="text-xs text-moss">Белки</div><div id="modal-recipe-p" class="font-bold text-sage-deep"></div></div>
+        <div><div class="text-xs text-moss">Жиры</div><div id="modal-recipe-f" class="font-bold text-berry-dark"></div></div>
+        <div><div class="text-xs text-moss">Углеводы</div><div id="modal-recipe-c" class="font-bold text-berry"></div></div>
+      </div>
+      <div><h4 class="font-bold text-sm text-forest mb-2">Ингредиенты:</h4><ul id="modal-recipe-ingredients" class="space-y-1.5 text-sm text-forest/90 list-disc list-inside"></ul></div>
+      <div><h4 class="font-bold text-sm text-forest mb-2">Приготовление:</h4><ol id="modal-recipe-steps" class="space-y-2 text-sm text-forest/90 list-decimal list-inside"></ol></div>
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-sage-mid">
+        <button type="button" id="modal-add-diary-btn" class="flex-1 bg-forest hover:bg-forest-dark text-cream font-semibold py-2.5 px-3 rounded-2xl text-xs sm:text-sm">В калькулятор КБЖУ</button>
+        <button type="button" id="modal-add-schedule-btn" class="flex-1 bg-berry hover:bg-berry-dark text-cream font-semibold py-2.5 px-3 rounded-2xl text-xs sm:text-sm">В расписание дня</button>
+        <button type="button" id="modal-delete-recipe-btn" class="hidden px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-blush-soft text-berry-dark border border-blush/80 hover:bg-blush-mid">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ДОБАВИТЬ СВОЁ БЛЮДО -->
+  <div id="create-recipe-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream-card rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl space-y-5 border border-sage-mid">
+      <div class="flex items-center justify-between border-b border-sage-mid pb-3">
+        <div><h3 class="text-xl font-bold text-forest">Добавить своё блюдо</h3><p class="text-xs text-moss">Выберите ингредиенты — КБЖУ посчитается автоматически</p></div>
+        <button type="button" data-close-modal="create-recipe-modal" class="text-moss/70 hover:text-forest text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2"><label class="block text-xs font-medium text-moss mb-1">Название блюда *</label><input type="text" id="new-recipe-title" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-medium text-moss mb-1">Категория</label><select id="new-recipe-cat" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"><option value="Завтрак">Завтрак</option><option value="Обед">Обед</option><option value="Ужин">Ужин</option><option value="Перекус">Перекус</option></select></div>
+      </div>
+      <div><label class="block text-xs font-medium text-moss mb-1">Ссылка на фото (необязательно)</label><input type="url" id="new-recipe-img" placeholder="https://..." class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div><label class="block text-xs font-medium text-moss mb-1">Бюджет</label><select id="new-recipe-tier" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"><option value="budget">Базовый бюджет</option><option value="medium">Средний бюджет</option><option value="premium">Особый бюджет</option></select></div>
+        <div><label class="block text-xs font-medium text-moss mb-1">Время (мин)</label><input type="number" id="new-recipe-time" value="15" min="1" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></div>
+        <div><label class="block text-xs font-medium text-moss mb-1">Порций</label><input type="number" id="new-recipe-servings" value="1" min="1" max="10" class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></div>
+      </div>
+      <div class="bg-sage-soft/75 p-4 rounded-2xl border border-sage/60 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="new-ing-select" class="flex-1 gb-input rounded-2xl px-3 py-2 text-sm"></select>
+          <input type="number" id="new-ing-grams" value="100" min="1" class="w-full sm:w-28 gb-input rounded-2xl px-3 py-2 text-sm">
+          <button type="button" id="btn-add-ing-new-recipe" class="bg-forest hover:bg-forest-dark text-cream px-4 py-2 rounded-2xl text-sm font-semibold">+ Добавить</button>
+        </div>
+        <ul id="new-recipe-ing-list" class="space-y-1.5 text-sm"></ul>
+        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-sage/50 text-center">
+          <div class="bg-white/90 p-2 rounded-xl"><div class="text-[11px] text-moss">Ккал</div><div id="preview-kcal" class="font-bold text-forest text-sm">0</div></div>
+          <div class="bg-white/90 p-2 rounded-xl"><div class="text-[11px] text-moss">Белки</div><div id="preview-p" class="font-bold text-sage-deep text-sm">0</div></div>
+          <div class="bg-white/90 p-2 rounded-xl"><div class="text-[11px] text-moss">Жиры</div><div id="preview-f" class="font-bold text-berry-dark text-sm">0</div></div>
+          <div class="bg-white/90 p-2 rounded-xl"><div class="text-[11px] text-moss">Углеводы</div><div id="preview-c" class="font-bold text-berry text-sm">0</div></div>
+        </div>
+      </div>
+      <div><label class="block text-xs font-medium text-moss mb-1">Пошаговое приготовление *</label><textarea id="new-recipe-steps" rows="4" placeholder="Каждый шаг с новой строки..." class="w-full gb-input rounded-2xl px-3 py-2 text-sm"></textarea></div>
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" data-close-modal="create-recipe-modal" class="px-4 py-2.5 rounded-2xl text-sm text-moss hover:bg-blush-soft">Отмена</button>
+        <button type="button" id="btn-save-new-recipe" class="bg-gradient-to-r from-forest to-moss hover:from-forest-dark hover:to-forest text-cream px-6 py-2.5 rounded-2xl text-sm font-semibold">Сохранить блюдо</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ЧТЕНИЕ ЗАМЕТКИ -->
+  <div id="article-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-cream-card rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-4 border border-sage-mid">
+      <div class="flex items-start justify-between gap-4 border-b border-sage-mid pb-4">
+        <div><span id="article-modal-tag" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-soft text-forest border border-sage/60"></span><h3 id="article-modal-title" class="text-xl sm:text-2xl font-bold text-forest mt-2"></h3></div>
+        <button type="button" data-close-modal="article-modal" class="text-moss/70 hover:text-forest text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div id="article-modal-body" class="space-y-3 text-sm text-forest/90 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const { TIER_LABELS, FOOD_DATABASE, ARTICLES } = window.GlowBiteData;
+      const Engine = window.GlowBiteEngine;
+      const esc = Engine.escapeHtml;
+      const todayISO = Engine.todayISO;
+
+      let customRecipes = Engine.safeGet('gb_custom_recipes', []);
+      let diaryItems = Engine.safeGet('gb_diary', []);
+      let dailyNorm = Engine.safeGet('gb_norm', { kcal: 2000, p: 130, f: 65, c: 220, waterMl: 1860 });
+      let normProfile = Engine.safeGet('gb_norm_profile', {
+        gender: 'female', age: 25, weight: 62, height: 168, activity: 1.375, goal: 'maintain'
+      });
+      let waterByDate = Engine.initWaterByDate(todayISO);
+      let waterCount = Number(waterByDate[todayISO] || 0);
+      let calendarByDate = Engine.initCalendar(todayISO);
+      let goalData = Engine.safeGet('gb_goal', {
+        startWeight: 65, targetWeight: 59, pace: 0.5,
+        intensity: 'Средняя (тренировки 3 раза в неделю по 30–40 мин + шаги)',
+        note: 'Фокус на белок, овощи и регулярные прогулки'
+      });
+      let progressLogs = Engine.safeGet('gb_progress_logs', [
+        { id: 'p1', date: todayISO, weight: 65, note: 'Старт программы в GlowBite' }
+      ]);
+
+      let selectedCalendarDate = todayISO;
+      let currentCategory = 'all';
+      let quickFilterOnly = false;
+      let lightFilterOnly = false;
+      let newRecipeIngredients = [];
+      let activeRecipeModalId = null;
+      let pendingScheduleMacros = null;
+      let uidSeq = 0;
+      const nextUid = () => Date.now() * 1000 + (++uidSeq % 1000);
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      const saveCal = () => Engine.safeSet('gb_calendar_by_date', calendarByDate);
+      const getDayList = (d) => (Array.isArray(calendarByDate[d]) ? calendarByDate[d] : (calendarByDate[d] = []));
+
+      function switchSection(name) {
+        ['assistant', 'calendar', 'goal', 'recipes', 'diary', 'articles', 'norm'].forEach(s => {
+          document.getElementById(`section-${s}`).classList.add('hidden');
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.remove('tab-active');
+          b.classList.add('text-moss');
+        });
+        document.getElementById(`section-${name}`).classList.remove('hidden');
+        const active = document.querySelector(`.nav-btn[data-tab="${name}"]`);
+        if (active) { active.classList.add('tab-active'); active.classList.remove('text-moss'); }
+      }
+
+      document.getElementById('main-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (btn?.dataset.tab) switchSection(btn.dataset.tab);
+      });
+      document.getElementById('brand-home-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchSection('assistant');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      const openModal = (id) => document.getElementById(id).classList.remove('hidden');
+      const closeModal = (id) => document.getElementById(id).classList.add('hidden');
+      document.addEventListener('click', (e) => {
+        const c = e.target.closest('[data-close-modal]');
+        if (c) return closeModal(c.dataset.closeModal);
+        if (e.target.classList.contains('modal-backdrop')) e.target.classList.add('hidden');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        ['add-schedule-modal', 'shopping-list-modal', 'view-recipe-modal', 'create-recipe-modal', 'article-modal'].forEach(closeModal);
+      });
+
+      function renderItemCard(item, accent) {
+        const isMeal = accent === 'sage';
+        const badge = isMeal
+          ? 'text-forest bg-sage-soft border border-sage/60'
+          : 'text-berry-dark bg-blush-soft border border-blush/80';
+        const bg = item.done
+          ? (isMeal ? 'bg-sage-soft/70 border-sage/70' : 'bg-blush-soft/70 border-blush/80')
+          : 'bg-white/85 border-sage-mid';
+        const checkStyle = isMeal ? 'accent-[#385038]' : 'accent-[#D06870]';
+        let sub = '';
+        if (item.type === 'meal') {
+          const macroHint = (Number.isFinite(Number(item.p)) && (Number(item.p) > 0 || Number(item.f) > 0 || Number(item.c) > 0))
+            ? ` • Б:${item.p} Ж:${item.f} У:${item.c}`
+            : '';
+          sub = `${item.kcal || 0} ккал${macroHint}`;
+        } else {
+          sub = esc(item.duration || '');
+        }
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${bg} transition">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" data-toggle-item="${esc(item.id)}" ${item.done ? 'checked' : ''} class="mt-1 w-4 h-4 ${checkStyle} rounded cursor-pointer">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold ${badge} px-2 py-0.5 rounded-lg">${esc(item.time)}</span>
+                  <span class="text-xs font-semibold text-moss">${esc(item.label)}</span>
+                </div>
+                <div class="text-sm font-semibold text-forest mt-1 ${item.done ? 'line-through text-moss/50' : ''}">${esc(item.title)}</div>
+                <div class="text-xs ${item.type === 'meal' ? 'text-moss/85' : 'text-berry-dark font-medium'} mt-0.5">${sub}</div>
+              </div>
+            </div>
+            <button type="button" data-del-item="${esc(item.id)}" class="text-moss/50 hover:text-berry text-lg px-2">&times;</button>
+          </div>`;
+      }
+
+      function renderToday() {
+        const items = getDayList(todayISO).sort((a, b) => a.time.localeCompare(b.time));
+        saveCal();
+        const meals = items.filter(i => i.type === 'meal');
+        const workouts = items.filter(i => i.type === 'workout');
+        document.getElementById('schedule-meals-list').innerHTML = meals.length ? meals.map(m => renderItemCard(m, 'sage')).join('') : `<p class="text-xs text-moss/70 py-4 text-center">Приёмов пищи на сегодня нет</p>`;
+        document.getElementById('schedule-workouts-list').innerHTML = workouts.length ? workouts.map(w => renderItemCard(w, 'berry')).join('') : `<p class="text-xs text-moss/70 py-4 text-center">Тренировок на сегодня нет</p>`;
+        const pct = items.length ? Math.round((items.filter(i => i.done).length / items.length) * 100) : 0;
+        document.getElementById('day-progress-text').textContent = `${pct}%`;
+        document.getElementById('day-progress-bar').style.width = `${pct}%`;
+
+        const kcal = meals.reduce((s, m) => s + (Number(m.kcal) || 0), 0);
+        const totP = Math.round(meals.reduce((s, m) => s + (Number(m.p) || 0), 0));
+        const totF = Math.round(meals.reduce((s, m) => s + (Number(m.f) || 0), 0));
+        const totC = Math.round(meals.reduce((s, m) => s + (Number(m.c) || 0), 0));
+        document.getElementById('day-macros-summary').textContent = `В плане дня: Б ${totP} г • Ж ${totF} г • У ${totC} г`;
+
+        const safeTargetKcal = Math.max(1, Number(dailyNorm.kcal) || 2000);
+        document.getElementById('schedule-kcal').textContent = kcal;
+        document.getElementById('schedule-target-kcal').textContent = dailyNorm.kcal;
+        document.getElementById('schedule-kcal-bar').style.width = `${Math.min(100, Math.round((kcal / safeTargetKcal) * 100))}%`;
+        const diff = safeTargetKcal - kcal;
+        document.getElementById('schedule-kcal-note').textContent = diff >= 0
+          ? `До дневной нормы осталось ${diff} ккал`
+          : `План превышает норму на ${Math.abs(diff)} ккал`;
+
+        const waterTarget = Math.max(1000, Number(dailyNorm.waterMl) || Math.round((Number(normProfile.weight) || 62) * 30));
+        const waterMl = waterCount * 250;
+        document.getElementById('water-count').textContent = waterCount;
+        document.getElementById('water-ml').textContent = waterMl;
+        document.getElementById('water-target-ml').textContent = waterTarget;
+        document.getElementById('water-progress-bar').style.width = `${Math.min(100, Math.round((waterMl / waterTarget) * 100))}%`;
+      }
+
+      function toggleDayItem(dateStr, id, done) {
+        const found = getDayList(dateStr).find(i => i.id === id);
+        if (found) { found.done = done; saveCal(); renderToday(); renderCalendar(); }
+      }
+
+      function deleteDayItem(dateStr, id) {
+        calendarByDate[dateStr] = getDayList(dateStr).filter(i => i.id !== id);
+        saveCal(); renderToday(); renderCalendar(); showToast('Пункт удалён');
+      }
+
+      document.getElementById('section-assistant').addEventListener('change', e => {
+        if (e.target.dataset.toggleItem) toggleDayItem(todayISO, e.target.dataset.toggleItem, e.target.checked);
+      });
+      document.getElementById('section-assistant').addEventListener('click', e => {
+        const b = e.target.closest('[data-del-item]');
+        if (b) deleteDayItem(todayISO, b.dataset.delItem);
+      });
+
+      document.getElementById('btn-water-minus').addEventListener('click', () => {
+        waterCount = Math.max(0, waterCount - 1);
+        waterByDate[todayISO] = waterCount;
+        Engine.safeSet('gb_water_by_date', waterByDate);
+        renderToday();
+      });
+      document.getElementById('btn-water-plus').addEventListener('click', () => {
+        waterCount = Math.min(15, waterCount + 1);
+        waterByDate[todayISO] = waterCount;
+        Engine.safeSet('gb_water_by_date', waterByDate);
+        renderToday();
+      });
+
+      document.getElementById('btn-template-slim').addEventListener('click', () => {
+        calendarByDate[todayISO] = [
+          { id: 't1_' + Date.now(), type: 'meal', time: '08:30', label: 'Завтрак', title: 'Ленивые вареники из творога', kcal: 330, p: 29, f: 9, c: 33, done: false },
+          { id: 't2_' + Date.now(), type: 'workout', time: '09:30', label: 'Зарядка', title: 'Лёгкая разминка', duration: '15 мин', done: false },
+          { id: 't3_' + Date.now(), type: 'meal', time: '13:30', label: 'Обед', title: 'Куриная грудка, тушённая с капустой и морковью', kcal: 310, p: 38, f: 7, c: 21, done: false },
+          { id: 't4_' + Date.now(), type: 'workout', time: '18:30', label: 'Кардио', title: 'Быстрая ходьба', duration: '45 мин / 9 000 шагов', done: false },
+          { id: 't5_' + Date.now(), type: 'meal', time: '20:00', label: 'Ужин', title: 'Запеканка из кабачка с курицей и сыром', kcal: 285, p: 34, f: 11, c: 11, done: false }
+        ];
+        renderToday(); renderCalendar(); showToast('Шаблон «Похудение» применён');
+      });
+
+      document.getElementById('btn-template-fit').addEventListener('click', () => {
+        calendarByDate[todayISO] = [
+          { id: 'f1_' + Date.now(), type: 'meal', time: '08:30', label: 'Завтрак', title: 'Брускетта с авокадо, лососем и яйцом пашот', kcal: 410, p: 21, f: 22, c: 30, done: false },
+          { id: 'f2_' + Date.now(), type: 'meal', time: '13:00', label: 'Обед', title: 'Филе индейки с киноа и соусом песто', kcal: 440, p: 39, f: 14, c: 37, done: false },
+          { id: 'f3_' + Date.now(), type: 'workout', time: '17:30', label: 'Силовая', title: 'Силовая на всё тело', duration: '50 мин', done: false },
+          { id: 'f4_' + Date.now(), type: 'meal', time: '20:00', label: 'Ужин', title: 'Стейк из лосося на гриле с зелёной спаржей', kcal: 430, p: 34, f: 29, c: 8, done: false }
+        ];
+        renderToday(); renderCalendar(); showToast('Шаблон «Сила и тонус» применён');
+      });
+
+      // СПИСОК ПОКУПОК
+      let currentShoppingItems = [];
+      document.getElementById('btn-open-shopping-list').addEventListener('click', () => {
+        const meals = getDayList(todayISO).filter(i => i.type === 'meal');
+        const allRecipes = Engine.getAllRecipes(customRecipes);
+        const collected = [];
+        meals.forEach(m => {
+          const matched = allRecipes.find(r => r.title === m.title);
+          if (matched && Array.isArray(matched.ingredients)) {
+            matched.ingredients.forEach(ing => collected.push(ing));
+          } else if (m.desc) {
+            m.desc.split(/,|;|\n/).map(s => s.trim()).filter(Boolean).forEach(s => collected.push(s));
+          } else if (m.title) {
+            collected.push(m.title);
+          }
+        });
+        currentShoppingItems = collected;
+        const body = document.getElementById('shopping-list-body');
+        if (!collected.length) {
+          body.innerHTML = `<p class="text-xs text-moss/70 text-center py-6">На сегодня пока нет запланированных блюд</p>`;
+        } else {
+          body.innerHTML = collected.map((item, idx) => `
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-sage-soft/65 border border-sage-mid/80 cursor-pointer hover:bg-sage-soft transition">
+              <input type="checkbox" class="w-4 h-4 accent-[#385038] rounded" data-shop-idx="${idx}">
+              <span class="text-sm text-forest">${esc(item)}</span>
+            </label>`).join('');
+        }
+        openModal('shopping-list-modal');
+      });
+
+      document.getElementById('shopping-list-body').addEventListener('change', (e) => {
+        if (e.target.matches('input[data-shop-idx]')) {
+          const span = e.target.nextElementSibling;
+          if (span) span.classList.toggle('line-through', e.target.checked);
+          if (span) span.classList.toggle('text-moss/50', e.target.checked);
+        }
+      });
+
+      document.getElementById('btn-copy-shopping-list').addEventListener('click', () => {
+        if (!currentShoppingItems.length) return showToast('Список пуст');
+        const text = 'Список покупок GlowBite:\n' + currentShoppingItems.map(i => '• ' + i).join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Список скопирован')).catch(() => showToast('Не удалось скопировать'));
+        } else {
+          showToast('Буфер обмена недоступен');
+        }
+      });
+
+      // КАЛЕНДАРЬ
+      const calInput = document.getElementById('calendar-date-input');
+      calInput.value = selectedCalendarDate;
+
+      function renderCalendar() {
+        const d = selectedCalendarDate || todayISO;
+        calInput.value = d;
+        const items = getDayList(d).sort((a, b) => a.time.localeCompare(b.time));
+        const meals = items.filter(i => i.type === 'meal');
+        const workouts = items.filter(i => i.type === 'workout');
+        document.getElementById('cal-selected-label').textContent = Engine.formatDateRu(d) + (d === todayISO ? ' (Сегодня)' : '');
+        document.getElementById('cal-day-kcal').textContent = meals.reduce((s, m) => s + (Number(m.kcal) || 0), 0);
+        document.getElementById('cal-day-done').textContent = `${items.filter(i => i.done).length} / ${items.length}`;
+        document.getElementById('cal-meals-list').innerHTML = meals.length ? meals.map(m => renderItemCard(m, 'sage')).join('') : `<p class="text-xs text-moss/70 py-6 text-center">Приёмов пищи на этот день нет</p>`;
+        document.getElementById('cal-workouts-list').innerHTML = workouts.length ? workouts.map(w => renderItemCard(w, 'berry')).join('') : `<p class="text-xs text-moss/70 py-6 text-center">Тренировок на этот день нет</p>`;
+      }
+
+      calInput.addEventListener('change', e => { if (e.target.value) { selectedCalendarDate = e.target.value; renderCalendar(); } });
+      document.getElementById('btn-cal-today').addEventListener('click', () => { selectedCalendarDate = todayISO; renderCalendar(); });
+      document.getElementById('btn-cal-copy-today').addEventListener('click', () => {
+        if (selectedCalendarDate === todayISO) return showToast('Выбрана сегодняшняя дата');
+        const todayItems = getDayList(todayISO);
+        if (!todayItems.length) return showToast('План на сегодня пуст');
+        calendarByDate[selectedCalendarDate] = todayItems.map((it, idx) => ({ ...it, id: `cp_${Date.now()}_${idx}`, done: false }));
+        saveCal(); renderCalendar(); showToast('План «Сегодня» скопирован');
+      });
+      document.getElementById('section-calendar').addEventListener('change', e => {
+        if (e.target.dataset.toggleItem) toggleDayItem(selectedCalendarDate, e.target.dataset.toggleItem, e.target.checked);
+      });
+      document.getElementById('section-calendar').addEventListener('click', e => {
+        const b = e.target.closest('[data-del-item]');
+        if (b) deleteDayItem(selectedCalendarDate, b.dataset.delItem);
+      });
+      document.getElementById('btn-cal-add-meal').addEventListener('click', () => openScheduleModal('meal', '', selectedCalendarDate));
+      document.getElementById('btn-cal-add-workout').addEventListener('click', () => openScheduleModal('workout', '', selectedCalendarDate));
+
+      document.getElementById('btn-estimate-meal-kcal').addEventListener('click', () => {
+        const descVal = document.getElementById('schedule-meal-desc').value.trim();
+        const titleVal = document.getElementById('schedule-item-title').value.trim();
+        const source = descVal || titleVal;
+        if (!source) return showToast('Напишите состав блюда в описании');
+        const res = Engine.estimateCaloriesFromDescription(source);
+        const box = document.getElementById('schedule-meal-breakdown');
+        box.classList.remove('hidden');
+        if (!res.found.length) {
+          pendingScheduleMacros = null;
+          box.innerHTML = `<span class="text-berry-dark">Не удалось распознать продукты. Укажите граммовки и названия (например: <i>150 г куриное филе, 80 г гречка</i>).</span>`;
+          return;
+        }
+        pendingScheduleMacros = { p: res.totalP, f: res.totalF, c: res.totalC };
+        document.getElementById('schedule-item-kcal').value = res.totalKcal;
+        box.innerHTML = `<div class="font-semibold text-forest">Распознано (${res.totalKcal} ккал • Б:${res.totalP} Ж:${res.totalF} У:${res.totalC}):</div><ul class="list-disc list-inside">${res.found.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
+        showToast(`Подсчитано: ${res.totalKcal} ккал`);
+      });
+
+      function openScheduleModal(type, recipeId = '', targetDate = todayISO) {
+        pendingScheduleMacros = null;
+        document.getElementById('schedule-item-type').value = type;
+        document.getElementById('schedule-target-date').value = targetDate;
+        document.getElementById('schedule-modal-title').textContent = type === 'meal' ? 'Добавить приём пищи' : 'Добавить тренировку';
+        document.getElementById('schedule-modal-date-note').textContent = `Дата: ${Engine.formatDateRu(targetDate)}`;
+        document.getElementById('schedule-item-time').value = type === 'meal' ? '13:00' : '18:00';
+        document.getElementById('schedule-item-label').value = type === 'meal' ? 'Обед' : 'Тренировка';
+        document.getElementById('schedule-item-title').value = '';
+        document.getElementById('schedule-meal-desc').value = '';
+        document.getElementById('schedule-item-kcal').value = '350';
+        document.getElementById('schedule-item-duration').value = '35 мин';
+        document.getElementById('schedule-meal-breakdown').classList.add('hidden');
+        const isMeal = type === 'meal';
+        document.getElementById('schedule-recipe-picker-box').classList.toggle('hidden', !isMeal);
+        document.getElementById('schedule-meal-estimator-box').classList.toggle('hidden', !isMeal);
+        document.getElementById('schedule-kcal-box').classList.toggle('hidden', !isMeal);
+        document.getElementById('schedule-duration-box').classList.toggle('hidden', isMeal);
+
+        if (isMeal) {
+          const sel = document.getElementById('schedule-recipe-select');
+          sel.innerHTML = '<option value="">— Ввести блюдо вручную или описать состав —</option>';
+          Engine.getAllRecipes(customRecipes).forEach(r => sel.add(new Option(`${r.title} (${r.kcal} ккал)`, r.id)));
+          if (recipeId) {
+            sel.value = recipeId;
+            const r = Engine.getAllRecipes(customRecipes).find(x => x.id === recipeId);
+            if (r) {
+              document.getElementById('schedule-item-label').value = r.category;
+              document.getElementById('schedule-item-title').value = r.title;
+              document.getElementById('schedule-meal-desc').value = r.ingredients.join(', ');
+              document.getElementById('schedule-item-kcal').value = r.kcal;
+              pendingScheduleMacros = { p: r.p, f: r.f, c: r.c };
+            }
+          }
+        }
+        openModal('add-schedule-modal');
+      }
+
+      document.getElementById('btn-open-add-meal').addEventListener('click', () => openScheduleModal('meal', '', todayISO));
+      document.getElementById('btn-open-add-workout').addEventListener('click', () => openScheduleModal('workout', '', todayISO));
+      document.getElementById('schedule-recipe-select').addEventListener('change', e => {
+        if (!e.target.value) {
+          pendingScheduleMacros = null;
+          document.getElementById('schedule-item-title').value = '';
+          document.getElementById('schedule-meal-desc').value = '';
+          document.getElementById('schedule-item-kcal').value = '350';
+          document.getElementById('schedule-meal-breakdown').classList.add('hidden');
+          return;
+        }
+        const r = Engine.getAllRecipes(customRecipes).find(x => x.id === e.target.value);
+        if (r) {
+          document.getElementById('schedule-item-label').value = r.category;
+          document.getElementById('schedule-item-title').value = r.title;
+          document.getElementById('schedule-meal-desc').value = r.ingredients.join(', ');
+          document.getElementById('schedule-item-kcal').value = r.kcal;
+          pendingScheduleMacros = { p: r.p, f: r.f, c: r.c };
+        }
+      });
+
+      document.getElementById('btn-save-schedule-item').addEventListener('click', () => {
+        const type = document.getElementById('schedule-item-type').value;
+        const targetDate = document.getElementById('schedule-target-date').value || todayISO;
+        const time = document.getElementById('schedule-item-time').value || '12:00';
+        const label = document.getElementById('schedule-item-label').value.trim() || (type === 'meal' ? 'Приём пищи' : 'Активность');
+        let title = document.getElementById('schedule-item-title').value.trim();
+        const desc = document.getElementById('schedule-meal-desc').value.trim();
+        if (!title && desc) title = desc.length > 45 ? desc.slice(0, 45) + '...' : desc;
+        if (!title) return showToast('Введите название');
+
+        const item = { id: 'sch_' + nextUid(), type, time, label, title, done: false };
+        if (type === 'meal') {
+          let kcal = parseInt(document.getElementById('schedule-item-kcal').value, 10);
+          if ((isNaN(kcal) || kcal === 0) && desc) {
+            const est = Engine.estimateCaloriesFromDescription(desc);
+            if (est.totalKcal > 0) {
+              kcal = est.totalKcal;
+              pendingScheduleMacros = { p: est.totalP, f: est.totalF, c: est.totalC };
+            }
+          }
+          item.kcal = Math.max(0, Number.isFinite(kcal) ? kcal : 0);
+          if (desc) item.desc = desc;
+          if (pendingScheduleMacros) {
+            item.p = pendingScheduleMacros.p;
+            item.f = pendingScheduleMacros.f;
+            item.c = pendingScheduleMacros.c;
+          }
+        } else {
+          item.duration = document.getElementById('schedule-item-duration').value.trim() || '30 мин';
+        }
+        getDayList(targetDate).push(item);
+        saveCal(); closeModal('add-schedule-modal'); renderToday(); renderCalendar(); showToast('Добавлено');
+      });
+
+      document.getElementById('btn-sync-done-to-diary').addEventListener('click', () => {
+        const doneMeals = getDayList(todayISO).filter(i => i.type === 'meal' && i.done);
+        if (!doneMeals.length) return showToast('Сначала отметьте галочкой выполненные блюда');
+        let addedCount = 0;
+        doneMeals.forEach(m => {
+          const syncKey = `sch:${todayISO}:${m.id}`;
+          if (diaryItems.some(d => d.sourceKey === syncKey)) return;
+          let p = Number(m.p), f = Number(m.f), c = Number(m.c);
+          if (!Number.isFinite(p) || !Number.isFinite(f) || !Number.isFinite(c)) {
+            const knownRecipe = Engine.getAllRecipes(customRecipes).find(r => r.title === m.title);
+            if (knownRecipe) {
+              p = knownRecipe.p; f = knownRecipe.f; c = knownRecipe.c;
+            } else {
+              const est = Engine.estimateCaloriesFromDescription(m.desc || m.title);
+              if (est.totalKcal > 0) {
+                p = est.totalP; f = est.totalF; c = est.totalC;
+              } else {
+                const k = Number(m.kcal) || 0;
+                p = +((k * 0.25) / 4).toFixed(1);
+                f = +((k * 0.30) / 9).toFixed(1);
+                c = +((k * 0.45) / 4).toFixed(1);
+              }
+            }
+          }
+          diaryItems.push({
+            id: nextUid(),
+            sourceKey: syncKey,
+            name: `${m.label}: ${m.title}`,
+            kcal: Math.max(0, Math.round(Number(m.kcal) || 0)),
+            p: +p.toFixed(1),
+            f: +f.toFixed(1),
+            c: +c.toFixed(1)
+          });
+          addedCount++;
+        });
+        if (!addedCount) return showToast('Все отмеченные блюда уже перенесены в КБЖУ');
+        saveDiary();
+        showToast(`Перенесено в КБЖУ: ${addedCount}`);
+      });
+
+      // ЦЕЛЬ И ГРАФИК ВЕСА
+      function syncGoal() {
+        document.getElementById('goal-start-weight').value = goalData.startWeight;
+        document.getElementById('goal-target-weight').value = goalData.targetWeight;
+        document.getElementById('goal-pace').value = String(goalData.pace);
+        document.getElementById('goal-intensity').value = goalData.intensity;
+        document.getElementById('goal-note').value = goalData.note || '';
+        document.getElementById('log-date').value = todayISO;
+      }
+
+      function renderGoalChart(logsAsc, targetW) {
+        const box = document.getElementById('goal-weight-chart');
+        if (!logsAsc.length) {
+          box.innerHTML = `<div class="text-xs text-moss/70 text-center py-3">Добавляйте взвешивания, чтобы увидеть график динамики веса</div>`;
+          return;
+        }
+        const W = 520, H = 150, padL = 38, padR = 16, padT = 16, padB = 26;
+        const weights = logsAsc.map(l => Number(l.weight)).concat([targetW]);
+        const minW = Math.floor(Math.min(...weights) - 1);
+        const maxW = Math.ceil(Math.max(...weights) + 1);
+        const spanW = Math.max(1, maxW - minW);
+        const toX = (i) => logsAsc.length === 1 ? (padL + (W - padL - padR) / 2) : padL + (i / (logsAsc.length - 1)) * (W - padL - padR);
+        const toY = (w) => padT + ((maxW - w) / spanW) * (H - padT - padB);
+
+        const targetY = toY(targetW).toFixed(1);
+        const midY = (padT + (H - padT - padB) / 2).toFixed(1);
+        const baseY = (H - padB).toFixed(1);
+        const pts = logsAsc.map((l, i) => `${toX(i).toFixed(1)},${toY(Number(l.weight)).toFixed(1)}`);
+        const areaPath = logsAsc.length > 1
+          ? `M ${toX(0).toFixed(1)},${baseY} L ${pts.join(' L ')} L ${toX(logsAsc.length - 1).toFixed(1)},${baseY} Z`
+          : '';
+        const dots = logsAsc.map((l, i) => {
+          const cx = toX(i).toFixed(1), cy = toY(Number(l.weight)).toFixed(1);
+          return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#385038" stroke="#FFF8EC" stroke-width="2"><title>${esc(Engine.formatDateRu(l.date))}: ${esc(l.weight)} кг</title></circle>`;
+        }).join('');
+        const firstLbl = Engine.formatDateRu(logsAsc[0].date).split(' ').slice(0, 2).join(' ');
+        const lastLbl = Engine.formatDateRu(logsAsc[logsAsc.length - 1].date).split(' ').slice(0, 2).join(' ');
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-moss mb-1">
+            <span class="font-medium">Динамика веса</span>
+            <span class="text-berry-dark">Пунктир — цель (${esc(targetW)} кг)</span>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible">
+            <defs>
+              <linearGradient id="gbAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#98B090" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#98B090" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#E4D6BC" stroke-width="0.8"/>
+            <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="#E4D6BC" stroke-width="0.8" stroke-dasharray="2 4"/>
+            <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="#E4D6BC" stroke-width="0.8"/>
+            <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#D06870" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <text x="4" y="${Number(targetY) + 3}" font-size="10" font-weight="600" fill="#B24F57">${esc(targetW)}</text>
+            <text x="4" y="${padT + 4}" font-size="10" fill="#7D8F7A">${maxW}</text>
+            <text x="4" y="${H - padB}" font-size="10" fill="#7D8F7A">${minW}</text>
+            ${areaPath ? `<path d="${areaPath}" fill="url(#gbAreaGrad)"/>` : ''}
+            ${logsAsc.length > 1 ? `<polyline fill="none" stroke="#506850" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>` : ''}
+            ${dots}
+            <text x="${padL}" y="${H - 6}" font-size="10" fill="#506850">${esc(firstLbl)}</text>
+            ${logsAsc.length > 1 ? `<text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="#506850">${esc(lastLbl)}</text>` : ''}
+          </svg>`;
+      }
+
+      function renderGoal() {
+        progressLogs.sort((a, b) => {
+          const dc = String(b.date || '').localeCompare(String(a.date || ''));
+          if (dc !== 0) return dc;
+          return (Number(b.ts) || 0) - (Number(a.ts) || 0);
+        });
+        const startW = Number(goalData.startWeight) || 65;
+        const targetW = Number(goalData.targetWeight) || 59;
+        const curW = progressLogs.length ? Number(progressLogs[0].weight) : startW;
+        document.getElementById('stat-start-w').textContent = `${startW} кг`;
+        document.getElementById('stat-current-w').textContent = `${curW} кг`;
+        document.getElementById('stat-target-w').textContent = `${targetW} кг`;
+        document.getElementById('goal-summary-text').textContent = `Интенсивность: ${goalData.intensity} • Темп: ~${goalData.pace} кг/нед` + (goalData.note ? ` • ${goalData.note}` : '');
+
+        let pct = 0, rem = '';
+        if (startW > targetW) {
+          pct = Math.max(0, Math.min(100, Math.round(((startW - curW) / (startW - targetW)) * 100)));
+          const left = Math.max(0, +(curW - targetW).toFixed(1));
+          rem = left > 0 ? `До цели осталось ${left} кг (~${Math.ceil(left / goalData.pace)} нед.).` : 'Целевой вес достигнут!';
+        } else if (startW < targetW) {
+          pct = Math.max(0, Math.min(100, Math.round(((curW - startW) / (targetW - startW)) * 100)));
+          const left = Math.max(0, +(targetW - curW).toFixed(1));
+          rem = left > 0 ? `До целевого веса осталось ${left} кг (~${Math.ceil(left / goalData.pace)} нед.).` : 'Цель достигнута!';
+        } else {
+          pct = 100;
+          rem = 'Цель — поддержание текущего веса.';
+        }
+
+        document.getElementById('goal-progress-pct').textContent = `${pct}%`;
+        document.getElementById('goal-progress-bar').style.width = `${pct}%`;
+        document.getElementById('goal-remaining-text').textContent = rem;
+
+        const logsAsc = [...progressLogs].reverse();
+        renderGoalChart(logsAsc, targetW);
+
+        document.getElementById('progress-logs-list').innerHTML = progressLogs.length
+          ? progressLogs.map(l => `<div class="py-3 flex items-center justify-between gap-3"><div><div class="text-sm font-semibold text-forest">${esc(l.weight)} кг <span class="text-xs font-normal text-moss/75 ml-2">${esc(Engine.formatDateRu(l.date))}</span></div>${l.note ? `<div class="text-xs text-moss/85 mt-0.5">${esc(l.note)}</div>` : ''}</div><button type="button" data-del-log="${esc(l.id)}" class="text-moss/50 hover:text-berry text-lg px-2">&times;</button></div>`).join('')
+          : `<p class="text-xs text-moss/70 py-4 text-center">Записей пока нет</p>`;
+      }
+
+      document.getElementById('btn-save-goal').addEventListener('click', () => {
+        const startWeight = parseFloat(document.getElementById('goal-start-weight').value);
+        const targetWeight = parseFloat(document.getElementById('goal-target-weight').value);
+        if (!Number.isFinite(startWeight) || !Number.isFinite(targetWeight) || startWeight < 25 || startWeight > 300 || targetWeight < 25 || targetWeight > 300) {
+          return showToast('Укажите корректный стартовый и целевой вес (25–300 кг)');
+        }
+        goalData = {
+          startWeight, targetWeight,
+          pace: parseFloat(document.getElementById('goal-pace').value) || 0.5,
+          intensity: document.getElementById('goal-intensity').value,
+          note: document.getElementById('goal-note').value.trim()
+        };
+        Engine.safeSet('gb_goal', goalData); renderGoal(); showToast('Цель сохранена');
+      });
+
+      document.getElementById('btn-add-progress-log').addEventListener('click', () => {
+        const weight = parseFloat(document.getElementById('log-weight').value);
+        if (!weight || weight < 25 || weight > 300) return showToast('Введите корректный вес');
+        progressLogs.unshift({
+          id: 'log_' + nextUid(),
+          ts: Date.now(),
+          date: document.getElementById('log-date').value || todayISO,
+          weight,
+          note: document.getElementById('log-note').value.trim()
+        });
+        Engine.safeSet('gb_progress_logs', progressLogs);
+        document.getElementById('log-weight').value = '';
+        document.getElementById('log-note').value = '';
+        renderGoal(); showToast('Прогресс записан');
+      });
+
+      document.getElementById('progress-logs-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-del-log]');
+        if (b) {
+          progressLogs = progressLogs.filter(l => l.id !== b.dataset.delLog);
+          Engine.safeSet('gb_progress_logs', progressLogs); renderGoal(); showToast('Запись удалена');
+        }
+      });
+
+      // РЕЦЕПТЫ
+      document.getElementById('category-filters').addEventListener('click', e => {
+        const b = e.target.closest('.cat-btn');
+        if (!b) return;
+        currentCategory = b.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('cat-active'));
+        b.classList.add('cat-active'); renderRecipes();
+      });
+      document.getElementById('budget-filter').addEventListener('change', renderRecipes);
+      document.getElementById('recipe-sort').addEventListener('change', renderRecipes);
+      document.getElementById('recipe-search').addEventListener('input', renderRecipes);
+      document.getElementById('chip-quick').addEventListener('click', (e) => {
+        quickFilterOnly = !quickFilterOnly;
+        e.currentTarget.classList.toggle('chip-active', quickFilterOnly);
+        renderRecipes();
+      });
+      document.getElementById('chip-light').addEventListener('click', (e) => {
+        lightFilterOnly = !lightFilterOnly;
+        e.currentTarget.classList.toggle('cat-active', lightFilterOnly);
+        renderRecipes();
+      });
+
+      function renderRecipes() {
+        const q = document.getElementById('recipe-search').value.toLowerCase().trim();
+        const bf = document.getElementById('budget-filter').value;
+        const sortBy = document.getElementById('recipe-sort').value;
+        let list = Engine.getAllRecipes(customRecipes).filter(r =>
+          (currentCategory === 'all' || (currentCategory === 'custom' && r.isCustom) || r.category === currentCategory) &&
+          (bf === 'all' || (r.tier || 'budget') === bf) &&
+          (!quickFilterOnly || Number(r.time) <= 15) &&
+          (!lightFilterOnly || Number(r.kcal) <= 300) &&
+          (r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.toLowerCase().includes(q)))
+        );
+        if (sortBy === 'time-asc') list.sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
+        else if (sortBy === 'kcal-asc') list.sort((a, b) => (Number(a.kcal) || 0) - (Number(b.kcal) || 0));
+        else if (sortBy === 'protein-desc') list.sort((a, b) => (Number(b.p) || 0) - (Number(a.p) || 0));
+
+        const grid = document.getElementById('recipes-grid');
+        if (!list.length) {
+          grid.innerHTML = `<div class="col-span-full text-center py-12 glass-card rounded-3xl text-moss">По выбранным фильтрам блюда не найдены</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(r => {
+          const t = TIER_LABELS[r.tier] || TIER_LABELS.budget;
+          const imgSrc = r.img || r.fallbackImg || '';
+          const fb = r.fallbackImg || '';
+          const imgBlock = imgSrc
+            ? `<div class="rounded-2xl overflow-hidden mb-3.5 border border-sage-mid aspect-[16/10] bg-cream-deep relative">
+                 <img src="${esc(imgSrc)}" alt="${esc(r.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-fallback="${esc(fb)}" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.src=this.dataset.fallback;}else{this.parentElement.remove();}">
+               </div>`
+            : '';
+          return `
+            <div class="group glass-card rounded-3xl p-4 sm:p-5 hover:shadow-xl hover:border-sage transition flex flex-col justify-between">
+              <div>
+                ${imgBlock}
+                <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${r.isCustom ? 'bg-blush-soft text-berry-dark border border-blush/80' : 'bg-sage-soft text-forest border border-sage/60'}">${r.isCustom ? '★ Моё • ' : ''}${esc(r.category)}</span>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${t.badgeClass}">${t.text}</span>
+                  </div>
+                  <span class="text-xs text-moss font-medium">⏱ ${r.time} мин</span>
+                </div>
+                <h3 class="font-bold text-lg text-forest leading-snug mb-1.5">${esc(r.title)}</h3>
+                <p class="text-xs text-moss/85 line-clamp-2">${esc(r.ingredients.slice(0, 3).join(', '))}${r.ingredients.length > 3 ? '...' : ''}</p>
+              </div>
+              <div class="pt-3">
+                <div class="grid grid-cols-4 gap-1.5 bg-cream-deep/80 p-2.5 rounded-2xl text-center mb-3.5 border border-sand">
+                  <div><div class="text-[10px] text-moss/80">Ккал</div><div class="text-xs font-bold text-forest">${r.kcal}</div></div>
+                  <div><div class="text-[10px] text-moss/80">Белки</div><div class="text-xs font-bold text-sage-deep">${r.p} г</div></div>
+                  <div><div class="text-[10px] text-moss/80">Жиры</div><div class="text-xs font-bold text-berry-dark">${r.f} г</div></div>
+                  <div><div class="text-[10px] text-moss/80">Углев.</div><div class="text-xs font-bold text-berry">${r.c} г</div></div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" data-open-recipe="${esc(r.id)}" class="flex-1 bg-white hover:bg-cream-deep text-forest border border-sage-mid font-semibold py-2 rounded-2xl text-xs transition">Рецепт</button>
+                  <button type="button" data-plan-recipe="${esc(r.id)}" class="bg-blush-soft hover:bg-blush-mid border border-blush/80 text-berry-dark font-semibold px-2.5 py-2 rounded-2xl text-xs transition">В план дня</button>
+                  <button type="button" data-calc-recipe="${esc(r.id)}" class="bg-forest hover:bg-forest-dark text-cream font-semibold px-3 py-2 rounded-2xl text-xs transition">+ КБЖУ</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('recipes-grid').addEventListener('click', e => {
+        const openB = e.target.closest('[data-open-recipe]');
+        if (openB) return openRecipeModal(openB.dataset.openRecipe);
+        const planB = e.target.closest('[data-plan-recipe]');
+        if (planB) return openScheduleModal('meal', planB.dataset.planRecipe, todayISO);
+        const calcB = e.target.closest('[data-calc-recipe]');
+        if (calcB) addRecipeToDiary(calcB.dataset.calcRecipe);
+      });
+
+      function openRecipeModal(id) {
+        const r = Engine.getAllRecipes(customRecipes).find(x => x.id === id);
+        if (!r) return;
+        activeRecipeModalId = id;
+        const wrap = document.getElementById('modal-recipe-img-wrap');
+        const img = document.getElementById('modal-recipe-img');
+        const src = r.img || r.fallbackImg || '';
+        if (src) {
+          wrap.classList.remove('hidden');
+          img.src = src;
+          img.onerror = () => {
+            if (r.fallbackImg && img.src !== r.fallbackImg) img.src = r.fallbackImg;
+            else wrap.classList.add('hidden');
+          };
+        } else {
+          wrap.classList.add('hidden');
+          img.src = '';
+        }
+        document.getElementById('modal-recipe-cat').textContent = `${r.category} • ${r.time} мин`;
+        const t = TIER_LABELS[r.tier] || TIER_LABELS.budget;
+        const tEl = document.getElementById('modal-recipe-tier');
+        tEl.textContent = t.text; tEl.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${t.modalClass}`;
+        document.getElementById('modal-recipe-title').textContent = r.title;
+        document.getElementById('modal-recipe-kcal').textContent = `${r.kcal} ккал`;
+        document.getElementById('modal-recipe-p').textContent = `${r.p} г`;
+        document.getElementById('modal-recipe-f').textContent = `${r.f} г`;
+        document.getElementById('modal-recipe-c').textContent = `${r.c} г`;
+        document.getElementById('modal-recipe-ingredients').innerHTML = r.ingredients.map(i => `<li>${esc(i)}</li>`).join('');
+        document.getElementById('modal-recipe-steps').innerHTML = r.steps.map(s => `<li>${esc(s)}</li>`).join('');
+        document.getElementById('modal-delete-recipe-btn').classList.toggle('hidden', !r.isCustom);
+        openModal('view-recipe-modal');
+      }
+
+      document.getElementById('modal-add-diary-btn').addEventListener('click', () => { if (activeRecipeModalId) { addRecipeToDiary(activeRecipeModalId); closeModal('view-recipe-modal'); } });
+      document.getElementById('modal-add-schedule-btn').addEventListener('click', () => { if (activeRecipeModalId) { closeModal('view-recipe-modal'); openScheduleModal('meal', activeRecipeModalId, todayISO); } });
+      document.getElementById('modal-delete-recipe-btn').addEventListener('click', () => {
+        customRecipes = customRecipes.filter(r => r.id !== activeRecipeModalId);
+        Engine.safeSet('gb_custom_recipes', customRecipes); closeModal('view-recipe-modal'); renderRecipes(); showToast('Удалено');
+      });
+
+      document.getElementById('btn-open-create-recipe').addEventListener('click', () => {
+        newRecipeIngredients = [];
+        ['new-recipe-title', 'new-recipe-img', 'new-recipe-steps'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('new-recipe-time').value = '15';
+        document.getElementById('new-recipe-servings').value = '1';
+        renderNewRecipeIngs(); openModal('create-recipe-modal');
+      });
+
+      document.getElementById('btn-add-ing-new-recipe').addEventListener('click', () => {
+        const food = FOOD_DATABASE[document.getElementById('new-ing-select').value];
+        const grams = parseFloat(document.getElementById('new-ing-grams').value);
+        if (!food) return showToast('Выберите продукт');
+        if (!grams || grams <= 0) return showToast('Укажите вес в граммах');
+        newRecipeIngredients.push({ name: food.name, grams, kcal: (food.kcal * grams) / 100, p: (food.p * grams) / 100, f: (food.f * grams) / 100, c: (food.c * grams) / 100 });
+        renderNewRecipeIngs();
+      });
+
+      document.getElementById('new-recipe-ing-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-rm-new-ing]');
+        if (b) { newRecipeIngredients.splice(Number(b.dataset.rmNewIng), 1); renderNewRecipeIngs(); }
+      });
+      document.getElementById('new-recipe-servings').addEventListener('input', renderNewRecipeIngs);
+
+      function renderNewRecipeIngs() {
+        const list = document.getElementById('new-recipe-ing-list');
+        list.innerHTML = newRecipeIngredients.length
+          ? newRecipeIngredients.map((it, idx) => `<li class="flex items-center justify-between bg-white/90 px-3 py-1.5 rounded-xl border border-sage/50 text-xs text-forest"><span><strong>${esc(it.name)}</strong> — ${it.grams} г (${Math.round(it.kcal)} ккал)</span><button type="button" data-rm-new-ing="${idx}" class="text-berry font-bold ml-2 px-1">&times;</button></li>`).join('')
+          : `<li class="text-xs text-moss/70 italic">Добавьте продукты</li>`;
+        const s = Math.max(1, parseInt(document.getElementById('new-recipe-servings').value) || 1);
+        const tot = newRecipeIngredients.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.p, f: a.f + i.f, c: a.c + i.c }), { kcal: 0, p: 0, f: 0, c: 0 });
+        document.getElementById('preview-kcal').textContent = Math.round(tot.kcal / s);
+        document.getElementById('preview-p').textContent = Math.round(tot.p / s);
+        document.getElementById('preview-f').textContent = Math.round(tot.f / s);
+        document.getElementById('preview-c').textContent = Math.round(tot.c / s);
+      }
+
+      document.getElementById('btn-save-new-recipe').addEventListener('click', () => {
+        const title = document.getElementById('new-recipe-title').value.trim();
+        const stepsRaw = document.getElementById('new-recipe-steps').value.trim();
+        if (!title) return showToast('Введите название блюда');
+        if (!newRecipeIngredients.length) return showToast('Добавьте хотя бы один ингредиент');
+        if (!stepsRaw) return showToast('Опишите шаги приготовления');
+        const rawImg = document.getElementById('new-recipe-img').value.trim();
+        const safeImg = /^https?:\/\/|^data:image\//i.test(rawImg) ? rawImg : '';
+        const s = Math.max(1, parseInt(document.getElementById('new-recipe-servings').value) || 1);
+        const tot = newRecipeIngredients.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.p, f: a.f + i.f, c: a.c + i.c }), { kcal: 0, p: 0, f: 0, c: 0 });
+        customRecipes.unshift({
+          id: 'custom_' + nextUid(), title,
+          img: safeImg,
+          category: document.getElementById('new-recipe-cat').value,
+          tier: document.getElementById('new-recipe-tier').value,
+          time: Math.max(1, parseInt(document.getElementById('new-recipe-time').value) || 15),
+          kcal: Math.round(tot.kcal / s), p: Math.round(tot.p / s), f: Math.round(tot.f / s), c: Math.round(tot.c / s),
+          isCustom: true,
+          ingredients: newRecipeIngredients.map(i => `${i.name} — ${Math.round(i.grams / s)} г`),
+          steps: stepsRaw.split('\n').map(x => x.replace(/^\d+[\.)]\s*/, '').trim()).filter(Boolean)
+        });
+        Engine.safeSet('gb_custom_recipes', customRecipes); closeModal('create-recipe-modal'); renderRecipes(); showToast('Блюдо сохранено');
+      });
+
+      // СТАТЬИ И ЛАЙФХАКИ
+      document.getElementById('articles-grid').innerHTML = ARTICLES.map(a => `
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4 hover:shadow-lg transition">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs"><span class="font-semibold px-2.5 py-0.5 rounded-full bg-sage-soft text-forest border border-sage/60">${esc(a.tag)}</span><span class="text-moss/70">${esc(a.readTime)}</span></div>
+            <h4 class="font-bold text-lg text-forest leading-snug">${esc(a.title)}</h4>
+            <p class="text-xs text-moss/90 leading-relaxed">${esc(a.summary)}</p>
+          </div>
+          <button type="button" data-open-article="${esc(a.id)}" class="w-full bg-blush-soft hover:bg-blush-mid border border-blush/80 text-berry-dark font-semibold py-2.5 rounded-2xl text-xs transition">Читать заметку полностью</button>
+        </div>`).join('');
+
+      document.getElementById('articles-grid').addEventListener('click', e => {
+        const b = e.target.closest('[data-open-article]');
+        if (!b) return;
+        const a = ARTICLES.find(x => x.id === b.dataset.openArticle);
+        if (!a) return;
+        document.getElementById('article-modal-tag').textContent = `${a.tag} • ${a.readTime}`;
+        document.getElementById('article-modal-title').textContent = a.title;
+        document.getElementById('article-modal-body').innerHTML = a.content.map(p => `<p>${esc(p)}</p>`).join('');
+        openModal('article-modal');
+      });
+
+      // ДНЕВНИК КБЖУ
+      function saveDiary() { Engine.safeSet('gb_diary', diaryItems); renderDiary(); }
+
+      document.getElementById('btn-add-product-diary').addEventListener('click', () => {
+        const food = FOOD_DATABASE[document.getElementById('food-select').value];
+        const w = parseFloat(document.getElementById('food-weight').value);
+        if (!food) return showToast('Выберите продукт');
+        if (!w || w <= 0) return showToast('Укажите корректный вес (г)');
+        diaryItems.push({ id: nextUid(), name: `${food.name} (${w} г)`, kcal: Math.round((food.kcal * w) / 100), p: +((food.p * w) / 100).toFixed(1), f: +((food.f * w) / 100).toFixed(1), c: +((food.c * w) / 100).toFixed(1) });
+        saveDiary(); showToast('Добавлено');
+      });
+
+      document.getElementById('btn-add-custom-food').addEventListener('click', () => {
+        const name = document.getElementById('custom-food-name').value.trim();
+        if (!name) return showToast('Введите название');
+        const g = Math.max(1, parseFloat(document.getElementById('custom-food-grams').value) || 100);
+        const p = Math.max(0, parseFloat(document.getElementById('custom-food-p').value) || 0);
+        const f = Math.max(0, parseFloat(document.getElementById('custom-food-f').value) || 0);
+        const c = Math.max(0, parseFloat(document.getElementById('custom-food-c').value) || 0);
+        const rawKcal = document.getElementById('custom-food-kcal').value.trim();
+        const kcal = rawKcal === '' ? Math.round(p * 4 + f * 9 + c * 4) : Math.max(0, parseFloat(rawKcal) || 0);
+        diaryItems.push({ id: nextUid(), name: `${name} (${g} г)`, kcal: Math.round((kcal * g) / 100), p: +((p * g) / 100).toFixed(1), f: +((f * g) / 100).toFixed(1), c: +((c * g) / 100).toFixed(1) });
+        ['custom-food-name', 'custom-food-kcal', 'custom-food-p', 'custom-food-f', 'custom-food-c'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('custom-food-grams').value = '100';
+        saveDiary(); showToast('Добавлено');
+      });
+
+      function addRecipeToDiary(id) {
+        const r = Engine.getAllRecipes(customRecipes).find(x => x.id === id);
+        if (!r) return;
+        diaryItems.push({ id: nextUid(), name: `Блюдо: ${r.title} (1 порция)`, kcal: r.kcal, p: r.p, f: r.f, c: r.c });
+        saveDiary(); switchSection('diary'); showToast(`«${r.title}» добавлено`);
+      }
+
+      document.getElementById('diary-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-rm-diary]');
+        if (b) { diaryItems = diaryItems.filter(i => i.id !== Number(b.dataset.rmDiary)); saveDiary(); }
+      });
+      document.getElementById('btn-clear-diary').addEventListener('click', () => { diaryItems = []; saveDiary(); showToast('Очищено'); });
+
+      function renderDiary() {
+        const tot = diaryItems.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.p, f: a.f + i.f, c: a.c + i.c }), { kcal: 0, p: 0, f: 0, c: 0 });
+        document.getElementById('total-kcal').textContent = Math.round(tot.kcal);
+        document.getElementById('total-p').textContent = Math.round(tot.p);
+        document.getElementById('total-f').textContent = Math.round(tot.f);
+        document.getElementById('total-c').textContent = Math.round(tot.c);
+        const safeTargetKcal = Math.max(1, Number(dailyNorm.kcal) || 2000);
+        const bar = document.getElementById('kcal-progress');
+        bar.style.width = `${Math.min(100, Math.round((tot.kcal / safeTargetKcal) * 100))}%`;
+        bar.className = tot.kcal > dailyNorm.kcal
+          ? 'bg-gradient-to-r from-berry-light to-berry h-full transition-all duration-300'
+          : 'bg-gradient-to-r from-sage to-moss h-full transition-all duration-300';
+        const setBar = (id, val, tgt) => {
+          const el = document.getElementById(id);
+          if (el) el.style.width = `${Math.min(100, Math.round((val / Math.max(1, Number(tgt) || 1)) * 100))}%`;
+        };
+        setBar('bar-kcal', tot.kcal, safeTargetKcal);
+        setBar('bar-p', tot.p, dailyNorm.p);
+        setBar('bar-f', tot.f, dailyNorm.f);
+        setBar('bar-c', tot.c, dailyNorm.c);
+        document.getElementById('diary-list').innerHTML = diaryItems.length
+          ? diaryItems.map(i => `<div class="py-3 flex items-center justify-between gap-3"><div><div class="text-sm font-medium text-forest">${esc(i.name)}</div><div class="text-xs text-moss/85 mt-0.5"><span class="font-semibold text-forest">${i.kcal} ккал</span> • Б: ${i.p} г • Ж: ${i.f} г • У: ${i.c} г</div></div><button type="button" data-rm-diary="${i.id}" class="text-moss/50 hover:text-berry text-lg px-2">&times;</button></div>`).join('')
+          : `<div class="py-8 text-center text-sm text-moss/70">Список пуст</div>`;
+      }
+
+      // НОРМА КБЖУ
+      function renderNormResultBox(norm) {
+        const box = document.getElementById('norm-result-box');
+        if (!norm || !norm.kcal) return;
+        box.classList.remove('hidden');
+        const extra = norm.bmr && norm.tdee
+          ? `<div class="text-xs text-moss mt-1">Базовый обмен (BMR): <b>${norm.bmr} ккал</b> • Расход с активностью (TDEE): <b>${norm.tdee} ккал</b> • Вода: <b>~${norm.waterMl} мл/день</b></div>`
+          : '';
+        const floorNote = norm.clamped
+          ? `<div class="text-xs text-berry-dark mt-1">Калорийность скорректирована до безопасного физиологического минимума.</div>`
+          : '';
+        box.innerHTML = `<strong>Норма обновлена:</strong> ${norm.kcal} ккал | Б: ${norm.p} г | Ж: ${norm.f} г | У: ${norm.c} г${extra}${floorNote}`;
+      }
+
+      function syncNormForm() {
+        document.getElementById('norm-gender').value = normProfile.gender || 'female';
+        document.getElementById('norm-age').value = normProfile.age || 25;
+        document.getElementById('norm-weight').value = normProfile.weight || 62;
+        document.getElementById('norm-height').value = normProfile.height || 168;
+        document.getElementById('norm-activity').value = String(normProfile.activity || 1.375);
+        document.getElementById('norm-goal').value = normProfile.goal || 'maintain';
+        if (dailyNorm && dailyNorm.bmr) renderNormResultBox(dailyNorm);
+      }
+
+      document.getElementById('btn-calc-norm').addEventListener('click', () => {
+        const age = parseFloat(document.getElementById('norm-age').value);
+        const weight = parseFloat(document.getElementById('norm-weight').value);
+        const height = parseFloat(document.getElementById('norm-height').value);
+        if (!Number.isFinite(age) || age < 14 || age > 100) return showToast('Укажите возраст от 14 до 100 лет');
+        if (!Number.isFinite(weight) || weight < 30 || weight > 250) return showToast('Укажите вес от 30 до 250 кг');
+        if (!Number.isFinite(height) || height < 120 || height > 230) return showToast('Укажите рост от 120 до 230 см');
+
+        normProfile = {
+          gender: document.getElementById('norm-gender').value,
+          age,
+          weight,
+          height,
+          activity: parseFloat(document.getElementById('norm-activity').value) || 1.375,
+          goal: document.getElementById('norm-goal').value
+        };
+        dailyNorm = Engine.calculateDailyNorm(normProfile);
+        Engine.safeSet('gb_norm_profile', normProfile);
+        Engine.safeSet('gb_norm', dailyNorm);
+        updateNormUI(); renderDiary(); renderToday(); renderNormResultBox(dailyNorm);
+        showToast('Норма сохранена');
+      });
+
+      function updateNormUI() {
+        document.getElementById('target-kcal').textContent = dailyNorm.kcal;
+        document.getElementById('target-p').textContent = dailyNorm.p;
+        document.getElementById('target-f').textContent = dailyNorm.f;
+        document.getElementById('target-c').textContent = dailyNorm.c;
+        document.getElementById('schedule-target-kcal').textContent = dailyNorm.kcal;
+      }
+
+      // РЕЗЕРВНОЕ КОПИРОВАНИЕ (JSON)
+      document.getElementById('btn-export-backup').addEventListener('click', () => {
+        const payload = {
+          app: 'GlowBite',
+          exportedAt: new Date().toISOString(),
+          gb_custom_recipes: customRecipes,
+          gb_diary: diaryItems,
+          gb_norm: dailyNorm,
+          gb_norm_profile: normProfile,
+          gb_water_by_date: waterByDate,
+          gb_calendar_by_date: calendarByDate,
+          gb_goal: goalData,
+          gb_progress_logs: progressLogs
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `glowbite-backup-${todayISO}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия сохранена');
+      });
+
+      document.getElementById('input-import-backup').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(data.gb_custom_recipes)) { customRecipes = data.gb_custom_recipes; Engine.safeSet('gb_custom_recipes', customRecipes); }
+            if (Array.isArray(data.gb_diary)) { diaryItems = data.gb_diary; Engine.safeSet('gb_diary', diaryItems); }
+            if (data.gb_norm && typeof data.gb_norm === 'object') { dailyNorm = data.gb_norm; Engine.safeSet('gb_norm', dailyNorm); }
+            if (data.gb_norm_profile && typeof data.gb_norm_profile === 'object') { normProfile = data.gb_norm_profile; Engine.safeSet('gb_norm_profile', normProfile); }
+            if (data.gb_water_by_date && typeof data.gb_water_by_date === 'object') { waterByDate = data.gb_water_by_date; waterCount = Number(waterByDate[todayISO] || 0); Engine.safeSet('gb_water_by_date', waterByDate); }
+            if (data.gb_calendar_by_date && typeof data.gb_calendar_by_date === 'object') { calendarByDate = data.gb_calendar_by_date; Engine.safeSet('gb_calendar_by_date', calendarByDate); }
+            if (data.gb_goal && typeof data.gb_goal === 'object') { goalData = data.gb_goal; Engine.safeSet('gb_goal', goalData); }
+            if (Array.isArray(data.gb_progress_logs)) { progressLogs = data.gb_progress_logs; Engine.safeSet('gb_progress_logs', progressLogs); }
+            syncGoal(); syncNormForm(); updateNormUI(); renderToday(); renderCalendar(); renderGoal(); renderRecipes(); renderDiary();
+            showToast('Данные восстановлены из копии');
+          } catch (_) {
+            showToast('Неверный формат файла резервной копии');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('today-date-badge').textContent = '• ' + Engine.formatDateRu(todayISO);
+      const fs = document.getElementById('food-select');
+      const ns = document.getElementById('new-ing-select');
+      FOOD_DATABASE.forEach((item, idx) => {
+        const lbl = `${item.name} (${item.kcal} ккал | Б:${item.p} Ж:${item.f} У:${item.c})`;
+        fs.add(new Option(lbl, idx)); ns.add(new Option(lbl, idx));
+      });
+
+      syncGoal(); syncNormForm(); updateNormUI(); renderToday(); renderCalendar(); renderGoal(); renderRecipes(); renderDiary();
+    });
+  </script>
+</body>
+</html>
